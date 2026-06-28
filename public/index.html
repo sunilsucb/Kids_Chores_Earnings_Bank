@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AM/AZ Bank</title>
+  <style>
+    :root {
+      --bg: #f4f7ff;
+      --panel: #ffffff;
+      --panel2: #eef3ff;
+      --text: #162033;
+      --muted: #667590;
+      --accent: #4f7cff;
+      --accent2: #7b4dff;
+      --good: #149660;
+      --bad: #c64545;
+      --border: rgba(22, 32, 51, 0.08);
+      --shadow: 0 14px 36px rgba(43, 64, 137, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, #f9fbff 100%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    h1,h2,h3,p { margin: 0; }
+    h1 { font-size: 34px; margin-bottom: 10px; }
+    .sub { color: var(--muted); max-width: 700px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .chip {
+      padding: 9px 12px; border-radius: 999px; background: var(--panel2); color: #38508a;
+      font-size: 13px; font-weight: 700;
+    }
+    .balance-box {
+      border-radius: 22px; padding: 22px; color: white;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 800; }
+    .balance { font-size: 54px; font-weight: 800; margin: 8px 0; }
+    .grid { display: grid; grid-template-columns: 0.95fr 1.35fr; gap: 20px; }
+    .panel { padding: 20px; }
+    .panel h2 { font-size: 19px; margin-bottom: 14px; }
+    .auth-card, .status-card {
+      margin-top: 16px; padding: 14px; border-radius: 18px; background: #f7f9ff; border: 1px solid var(--border);
+    }
+    .auth-row, .status-row { display: flex; gap: 12px; justify-content: space-between; align-items: end; flex-wrap: wrap; }
+    .field { display: grid; gap: 6px; }
+    .field.min { min-width: 150px; }
+    label { font-size: 13px; font-weight: 700; color: #31415f; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea {
+      width: 100%; border: 1px solid rgba(49,65,95,0.14); background: #fff; color: var(--text);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button {
+      appearance: none; border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer;
+      background: var(--accent); color: white; font-weight: 800; box-shadow: 0 10px 24px rgba(79,124,255,0.24);
+    }
+    button.secondary { background: #e8eeff; color: #27417d; box-shadow: none; }
+    button.danger { background: #ffe8e8; color: #9b1c1c; box-shadow: none; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .actions, .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row-actions button { padding: 8px 10px; border-radius: 10px; font-size: 12px; box-shadow: none; }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .goals { display: grid; gap: 10px; }
+    .goal { border: 1px solid var(--border); background: var(--panel2); border-radius: 18px; padding: 14px; }
+    .goal-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-weight: 700; }
+    .meter { width: 100%; height: 10px; background: rgba(79,124,255,0.12); border-radius: 999px; overflow: hidden; }
+    .meter span { display: block; height: 100%; background: linear-gradient(90deg, #4f7cff, #7c4dff); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid rgba(23,32,51,0.08); vertical-align: top; font-size: 14px; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .pill { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: var(--panel2); color: #415888; font-size: 12px; font-weight: 700; }
+    .amount-positive { color: var(--good); font-weight: 800; }
+    .amount-negative { color: var(--bad); font-weight: 800; }
+    .hidden { display: none !important; }
+    .error { color: var(--bad); font-weight: 700; }
+    @media (max-width: 920px) {
+      .hero, .grid, .row-2 { grid-template-columns: 1fr; }
+      .balance { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card hero">
+      <div>
+        <h1>AM/AZ Bank</h1>
+        <p class="sub">Shared on your home network. Parent accounts can manage entries. Child accounts can log in and see the balance without changing anything.</p>
+        <div class="chips">
+          <div class="chip">LAN shared</div>
+          <div class="chip">Parent accounts = full control</div>
+          <div class="chip">Child accounts = read-only</div>
+          <div class="chip">Seeded with $5</div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-row">
+            <div>
+              <strong id="authTitle">Not logged in</strong>
+              <div class="tiny" id="authText">Log in to continue.</div>
+            </div>
+            <form id="loginForm" class="auth-row">
+              <div class="field min">
+                <label for="loginUser">User</label>
+                <select id="loginUser">
+                  <option value="parent1">Parent 1</option>
+                  <option value="parent2">Parent 2</option>
+                  <option value="child1">Child 1</option>
+                  <option value="child2">Child 2</option>
+                </select>
+              </div>
+              <div class="field min">
+                <label for="loginPin">PIN</label>
+                <input id="loginPin" type="password" placeholder="Enter PIN" />
+              </div>
+              <div class="field min hidden" id="newPinField">
+                <label for="newPin">New PIN</label>
+                <input id="newPin" type="password" placeholder="Choose new PIN" />
+              </div>
+              <div class="field min hidden" id="confirmPinField">
+                <label for="confirmPin">Confirm PIN</label>
+                <input id="confirmPin" type="password" placeholder="Repeat new PIN" />
+              </div>
+              <div class="actions">
+                <button type="submit" id="loginButton">Log in</button>
+                <button type="button" class="secondary" id="logoutButton">Log out</button>
+              </div>
+            </form>
+          </div>
+          <div class="tiny" style="margin-top:10px;">Default demo PINs: Parent 1 1111, Parent 2 2222, Child 1 3333, Child 2 4444.</div>
+          <div class="error" id="authError"></div>
+        </div>
+        <div class="auth-card hidden" id="changePinCard">
+          <div style="margin-bottom:10px;">
+            <strong>Change primary parent PIN</strong>
+            <div class="tiny">The primary parent should update the default PIN. Login works first; then change it here.</div>
+          </div>
+          <form id="changePinForm" class="auth-row">
+            <div class="field min">
+              <label for="currentPinChange">Current PIN</label>
+              <input id="currentPinChange" type="password" placeholder="Current PIN" />
+            </div>
+            <div class="field min">
+              <label for="newPinChange">New PIN</label>
+              <input id="newPinChange" type="password" placeholder="New PIN" />
+            </div>
+            <div class="field min">
+              <label for="confirmPinChange">Confirm new PIN</label>
+              <input id="confirmPinChange" type="password" placeholder="Repeat new PIN" />
+            </div>
+            <div class="actions">
+              <button type="submit">Change PIN</button>
+            </div>
+          </form>
+          <div class="error" id="changePinError"></div>
+        </div>
+      </div>
+      <div class="balance-box">
+        <div>
+          <div class="eyebrow">Current balance</div>
+          <div class="balance" id="balanceDisplay">$0.00</div>
+          <div id="heroNote">Good behavior compounds. So does the opposite.</div>
+        </div>
+        <div class="tiny" style="color:rgba(255,255,255,0.9);">Open this from any machine on your network once the server is running.</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card panel">
+        <h2>Add or edit entry</h2>
+        <div class="tiny" id="entryAccessNote">Only parents can add, edit, or delete entries.</div>
+        <form id="entryForm">
+          <input type="hidden" id="editEntryId" />
+          <div class="field">
+            <label for="entryTitle">What happened?</label>
+            <input id="entryTitle" placeholder="Example: Finished reading without reminders" required />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="entryAmount">Amount ($)</label>
+              <input id="entryAmount" type="number" step="0.01" placeholder="5.00" required />
+            </div>
+            <div class="field">
+              <label for="entryType">Type</label>
+              <select id="entryType">
+                <option value="earn">Earn</option>
+                <option value="penalty">Negative earning</option>
+                <option value="spend">Spend</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="entryCategory">Category</label>
+              <select id="entryCategory">
+                <option>Chore</option>
+                <option>Learning</option>
+                <option>Kindness</option>
+                <option>Exercise</option>
+                <option>Responsibility</option>
+                <option>Curiosity</option>
+                <option>Bad behavior</option>
+                <option>Bad language</option>
+                <option>Missed reading</option>
+                <option>Spending</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="entryDate">Date</label>
+              <input id="entryDate" type="date" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="entryNotes">Notes</label>
+            <textarea id="entryNotes" placeholder="Optional details"></textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" id="saveButton">Save entry</button>
+            <button type="button" class="secondary" id="cancelEditButton">Cancel edit</button>
+          </div>
+          <div class="error" id="entryError"></div>
+        </form>
+      </section>
+
+      <section class="card panel">
+        <div class="status-card">
+          <div class="status-row">
+            <div>
+              <strong id="viewerLabel">Waiting for login</strong>
+              <div class="tiny" id="viewerNote">State loads after login.</div>
+            </div>
+            <div class="tiny" id="networkHint"></div>
+          </div>
+        </div>
+
+        <div class="goals" id="goals" style="margin-top:16px;"></div>
+
+        <h2 style="margin-top:20px;">Ledger</h2>
+        <div id="ledgerWrap" class="tiny">Log in to view entries.</div>
+      </section>
+    </div>
+  </div>
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

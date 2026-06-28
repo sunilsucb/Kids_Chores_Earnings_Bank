@@ -1,0 +1,39 @@
+{
+  "users": {
+    "parent1": {
+      "pin": "1111",
+      "role": "parent",
+      "label": "Parent 1"
+    },
+    "parent2": {
+      "pin": "2222",
+      "role": "parent",
+      "label": "Parent 2"
+    },
+    "child1": {
+      "pin": "3333",
+      "role": "child",
+      "label": "Child 1"
+    },
+    "child2": {
+      "pin": "4444",
+      "role": "child",
+      "label": "Child 2"
+    }
+  },
+  "security": {
+    "forcePrimaryParentPinChange": true
+  },
+  "entries": [
+    {
+      "id": "seed-entry-1",
+      "title": "1-mile walk + found a new plant",
+      "amount": 5,
+      "type": "earn",
+      "category": "Curiosity",
+      "date": "2026-05-26",
+      "notes": "Seed entry for demo purposes."
+    }
+  ],
+  "sessions": {}
+}
